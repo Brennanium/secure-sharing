@@ -1,3 +1,4 @@
+import SecureCrypto
 import Sharing
 
 private protocol OptionalValue {

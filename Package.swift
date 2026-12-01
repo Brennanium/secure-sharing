@@ -11,7 +11,8 @@ let package = Package(
     .visionOS(.v1),
   ],
   products: [
-    .library(name: "SecureSharing", targets: ["SecureSharing"])
+    .library(name: "SecureSharing", targets: ["SecureSharing"]),
+    .library(name: "SecureCrypto", targets: ["SecureCrypto"]),
   ],
   dependencies: [
     .package(url: "https://github.com/pointfreeco/swift-concurrency-extras", from: "1.3.0"),
@@ -21,8 +22,16 @@ let package = Package(
   ],
   targets: [
     .target(
+      name: "SecureCrypto",
+      dependencies: [
+        .product(name: "ConcurrencyExtras", package: "swift-concurrency-extras")
+      ],
+      swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]
+    ),
+    .target(
       name: "SecureSharing",
       dependencies: [
+        "SecureCrypto",
         .product(name: "ConcurrencyExtras", package: "swift-concurrency-extras"),
         .product(name: "Dependencies", package: "swift-dependencies"),
         .product(name: "IssueReporting", package: "swift-issue-reporting"),
@@ -30,6 +39,10 @@ let package = Package(
       ],
       resources: [.process("PrivacyInfo.xcprivacy")],
       swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]
+    ),
+    .testTarget(
+      name: "SecureCryptoTests",
+      dependencies: ["SecureCrypto"]
     ),
     .testTarget(
       name: "SecureSharingTests",
