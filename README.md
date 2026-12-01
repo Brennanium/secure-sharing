@@ -55,6 +55,29 @@ For a small secret that does not need observation, store it directly in Keychain
 There is no `UserDefaults` entry or encryption client to configure, but another process's write
 requires an explicit `$recoveryCode.load()` to refresh this value.
 
+### Encryption without Sharing
+
+The encryption core is its own library, `SecureCrypto`, which depends only on
+[ConcurrencyExtras](https://github.com/pointfreeco/swift-concurrency-extras). Use it when you want
+the Keychain-backed AES-GCM client, for example to encrypt files or a cache, without the
+`SharedKey` strategies, `Dependencies` or `Sharing`:
+
+```swift
+import SecureCrypto
+
+let crypto = SecureCryptoClient.keychain(
+  service: "com.example.my-app.cache",
+  account: "encryption-key"
+)
+
+let cipher = try crypto.encrypt(clearData, Data("cache-key".utf8))
+let clear = try crypto.decrypt(cipher, Data("cache-key".utf8))
+```
+
+`SecureCrypto` contains `SecureCryptoClient`, `SecureKeyStoreClient`, `SecureKeyStoreID`,
+`SecureKeyStoreAccessibility` and `SecureStorageError`. `SecureSharing` re-exports it, so existing
+`import SecureSharing` code keeps compiling.
+
 ## Testing
 
 Run the dependency-injected tests with `swift test`. Signed cross-process tests live in

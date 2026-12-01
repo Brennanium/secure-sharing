@@ -1,7 +1,7 @@
 import Foundation
 import Security
 import Testing
-@testable import SecureSharing
+@testable import SecureCrypto
 
 @Suite("Secure storage errors")
 struct SecureStorageErrorTests {

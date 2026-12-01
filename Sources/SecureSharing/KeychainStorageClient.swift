@@ -1,3 +1,4 @@
+import SecureCrypto
 import Dependencies
 import Foundation
 import Security
@@ -136,68 +137,5 @@ extension DependencyValues {
   public var keychainStorageClient: KeychainStorageClient {
     get { self[KeychainStorageClient.self] }
     set { self[KeychainStorageClient.self] = newValue }
-  }
-}
-
-func genericPasswordQuery(
-  service: String, account: String, accessGroup: String?
-) throws -> [String: Any] {
-  try validateKeychainConfiguration(
-    service: service, account: account, accessGroup: accessGroup)
-  var query: [String: Any] = [
-    kSecClass as String: kSecClassGenericPassword,
-    kSecAttrService as String: service,
-    kSecAttrAccount as String: account,
-    kSecUseDataProtectionKeychain as String: true,
-  ]
-  if let accessGroup {
-    query[kSecAttrAccessGroup as String] = accessGroup
-  }
-  return query
-}
-
-func genericPasswordReadQuery(
-  service: String, account: String, accessGroup: String?
-) throws -> [String: Any] {
-  var query = try genericPasswordQuery(
-    service: service, account: account, accessGroup: accessGroup)
-  query[kSecMatchLimit as String] = kSecMatchLimitOne
-  query[kSecReturnData as String] = true
-  return query
-}
-
-func genericPasswordAddAttributes(
-  service: String, account: String, accessGroup: String?,
-  accessibility: SecureKeyStoreAccessibility, data: Data
-) throws -> [String: Any] {
-  var attributes = try genericPasswordQuery(
-    service: service, account: account, accessGroup: accessGroup)
-  attributes[kSecAttrAccessible as String] = accessibility.keychainValue
-  attributes[kSecValueData as String] = data
-  return attributes
-}
-
-func validateKeychainConfiguration(
-  service: String, account: String, accessGroup: String?
-) throws {
-  guard !service.isEmpty else {
-    throw SecureStorageError.invalidKeychainConfiguration(field: .service)
-  }
-  guard !account.isEmpty else {
-    throw SecureStorageError.invalidKeychainConfiguration(field: .account)
-  }
-  if let accessGroup, accessGroup.isEmpty {
-    throw SecureStorageError.invalidKeychainConfiguration(field: .accessGroup)
-  }
-}
-
-func keychainStorageError(_ status: OSStatus) -> SecureStorageError {
-  switch status {
-  case errSecInteractionNotAllowed:
-    return .keychainInteractionNotAllowed
-  case errSecMissingEntitlement:
-    return .keychainMissingEntitlement
-  default:
-    return .keychainFailure(status: status)
   }
 }

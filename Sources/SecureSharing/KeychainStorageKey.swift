@@ -1,3 +1,4 @@
+import SecureCrypto
 import Dependencies
 import Foundation
 import Sharing
